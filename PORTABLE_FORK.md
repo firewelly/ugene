@@ -4,7 +4,7 @@ This repository (`firewelly/ugene`) is a fork of [ugeneunipro/ugene](https://git
 
 It is maintained as one of the upstream source forks for the combined portable integration:
 
-- Unified project / releases: https://github.com/firewelly/ugene-opencloning-portable
+- Unified project / releases: https://github.com/firewelly/ugene-opencloning
 - Sibling fork: https://github.com/firewelly/OpenCloning (forked from https://github.com/OpenCloning/OpenCloning)
 - Upstream: https://github.com/ugeneunipro/ugene
 
