@@ -9,8 +9,26 @@ project(ugene)
 
 #set(CMAKE_VERBOSE_MAKEFILE ON)
 
-set(CMAKE_OSX_ARCHITECTURES "x86_64" CACHE INTERNAL "" FORCE)
-set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13")
+# Honor an explicit -DCMAKE_OSX_ARCHITECTURES; default to arm64 on Apple Silicon
+# hosts and x86_64 elsewhere (official mac builds are still Intel).
+if(APPLE)
+  if(NOT CMAKE_OSX_ARCHITECTURES)
+    if(CMAKE_HOST_SYSTEM_PROCESSOR MATCHES "arm64|aarch64")
+      set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE INTERNAL "" FORCE)
+    else()
+      set(CMAKE_OSX_ARCHITECTURES "x86_64" CACHE INTERNAL "" FORCE)
+    endif()
+  endif()
+  # arm64 macOS requires >= 11.0; keep 10.13 for Intel.
+  if(CMAKE_OSX_ARCHITECTURES MATCHES "arm64")
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0")
+  else()
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13")
+  endif()
+else()
+  set(CMAKE_OSX_ARCHITECTURES "x86_64" CACHE INTERNAL "" FORCE)
+  set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13")
+endif()
 
 message(STATUS "CMake version: ${CMAKE_VERSION}")
 message(STATUS "CMake host architecture   : ${CMAKE_HOST_SYSTEM_PROCESSOR}")

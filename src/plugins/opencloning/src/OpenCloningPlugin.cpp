@@ -204,14 +204,26 @@ QString findBridgePath() {
     }
 
     const QString appDir = QCoreApplication::applicationDirPath();
-    const QStringList candidates = {
-        QDir(appDir).filePath("opencloning/bridge/oc-bridge.exe"),
-        QDir(appDir).filePath("../opencloning/bridge/oc-bridge.exe"),
-        QDir(appDir).filePath("opencloning/bridge/oc-bridge.cmd"),
+#ifdef Q_OS_WIN
+    const QStringList bridgeNames = {"oc-bridge.exe", "oc-bridge.cmd"};
+#else
+    const QStringList bridgeNames = {"oc-bridge"};
+#endif
+    // Search from the executable directory upward so both flat portable layouts
+    // (UGENE/opencloning/bridge next to the binaries) and macOS bundles
+    // (UGENE.app/Contents/MacOS -> ../../../opencloning/bridge) are covered.
+    const QStringList baseDirs = {
+        appDir,
+        QDir(appDir).filePath(".."),
+        QDir(appDir).filePath("../.."),
+        QDir(appDir).filePath("../../.."),
     };
-    for (const QString& candidate : candidates) {
-        if (QFileInfo::exists(candidate)) {
-            return QDir::cleanPath(candidate);
+    for (const QString& base : baseDirs) {
+        for (const QString& name : bridgeNames) {
+            const QString candidate = QDir(base).filePath("opencloning/bridge/" + name);
+            if (QFileInfo::exists(candidate)) {
+                return QDir::cleanPath(candidate);
+            }
         }
     }
 

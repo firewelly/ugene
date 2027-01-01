@@ -14,6 +14,12 @@ add_definitions(-D_FILE_OFFSET_BITS=64)
 add_definitions(-DPCRE2_CODE_UNIT_WIDTH=16)
 add_definitions(-DHAVE_CONFIG_H)
 
+if(APPLE AND CMAKE_OSX_ARCHITECTURES MATCHES "arm64")
+    # The vendored htscodecs copy lacks rANS_static32x16pr_neon.c; disable the
+    # NEON rANS path so the 4x16 codec falls back to plain C on Apple Silicon.
+    add_definitions(-DHTSCODECS_DISABLE_NEON)
+endif()
+
 include(Samtools-common.cmake)
 
 #if (WIN32)
