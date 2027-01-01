@@ -80,7 +80,11 @@ SettingsImpl::SettingsImpl(QSettings::Scope scope) {
         fileName = findKey(envList, U2_SYSTEM_INI);
     }
     bool isInTestMode = qgetenv("UGENE_GUI_TEST") == "1";
-    QSettings::Format format = isInTestMode || !isOsMac() ? QSettings::IniFormat : QSettings::NativeFormat;
+    // The portable macOS package ships a plain-text ini shared with Linux/Windows;
+    // honor UGENE_FORCE_INI_FORMAT to read it with QSettings::IniFormat on macOS
+    // (the native plist format would ignore the shipped file entirely).
+    bool forceIniFormat = qgetenv("UGENE_FORCE_INI_FORMAT") == "1";
+    QSettings::Format format = isInTestMode || forceIniFormat || !isOsMac() ? QSettings::IniFormat : QSettings::NativeFormat;
     if (fileName.isEmpty()) {
         settings = new QSettings(format, scope, U2_ORGANIZATION_NAME, U2_PRODUCT_NAME, this);
     } else {
